@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Critical Friction demo</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Critical Friction <span class="muted">demo</span></h1>
+    <p class="muted small">Gangemi &amp; Lucifora, <a href="https://doi.org/10.1016/j.cogsys.2026.101511" target="_blank" rel="noopener">Cognitive Systems Research 99 (2026) 101511</a>. Runs in your browser with your own API key.</p>
+  </div>
+  <button id="toggleSettings" class="ghost" aria-expanded="true" aria-controls="settings">Settings</button>
+</header>
+
+<main class="layout">
+  <aside id="settings" class="panel">
+    <h2>Model</h2>
+    <label for="provider">Provider</label>
+    <select id="provider">
+      <option value="anthropic">Anthropic (Claude)</option>
+      <option value="openai">OpenAI (GPT)</option>
+      <option value="gemini">Google (Gemini)</option>
+      <option value="openrouter">OpenRouter (many models)</option>
+      <option value="custom">OpenAI-compatible endpoint</option>
+    </select>
+
+    <div id="baseUrlRow" hidden>
+      <label for="baseUrl">Base URL</label>
+      <input id="baseUrl" type="url" placeholder="http://localhost:1234/v1" spellcheck="false">
+      <p class="hint">Any server that speaks the OpenAI Chat Completions API and allows browser (CORS) requests: LM Studio, Ollama, vLLM, an institutional gateway.</p>
+    </div>
+
+    <label for="apiKey">API key</label>
+    <div class="row">
+      <input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="paste your key">
+      <button id="showKey" class="ghost small-btn" type="button" aria-label="Show key">show</button>
+    </div>
+    <label class="check"><input id="rememberKey" type="checkbox"> Remember on this device</label>
+    <p class="hint" id="keyHint"></p>
+
+    <label for="model">Model</label>
+    <div class="row">
+      <input id="model" list="modelList" spellcheck="false">
+      <button id="loadModels" class="ghost small-btn" type="button">list</button>
+    </div>
+    <datalist id="modelList"></datalist>
+    <p class="hint" id="modelHint"></p>
+
+    <h2>Session</h2>
+    <label for="profile">Friction profile</label>
+    <select id="profile">
+      <option value="">Inferred by the model (Layer 1)</option>
+      <option>creation/learning/high</option>
+      <option>creation/learning/low</option>
+      <option>decision/learning/high</option>
+      <option>decision/learning/low</option>
+      <option>decision/performance/high</option>
+      <option>creation/performance/high</option>
+      <option>creation/performance/low</option>
+      <option>decision/performance/low</option>
+    </select>
+    <p class="hint">A fixed profile is sent as a <code>/profile</code> command at the start of the conversation.</p>
+
+    <div class="state" aria-live="polite">
+      <div><span class="muted">profile</span> <strong id="stProfile">–</strong></div>
+      <div><span class="muted">depth</span> <strong id="stDepth">?</strong></div>
+      <div><span class="muted">calibration</span> <strong id="stCal">?</strong></div>
+      <div><span class="muted">overrides</span> <strong id="stOv">–</strong></div>
+    </div>
+
+    <div class="btns">
+      <button id="newChat" type="button">New conversation</button>
+      <button id="exportMd" class="ghost" type="button">Export .md</button>
+      <button id="exportJson" class="ghost" type="button">Export .json</button>
+    </div>
+
+    <details>
+      <summary>System prompt</summary>
+      <p class="hint">The same text works as instructions for a custom GPT, a Gemini Gem or a Claude Project, if you prefer your subscription to an API key.</p>
+      <button id="copyPrompt" class="ghost" type="button">Copy system prompt</button>
+      <pre id="promptView" class="prompt"></pre>
+    </details>
+
+    <details>
+      <summary>Privacy</summary>
+      <p class="hint">This page has no server. Your key and your messages go only from your browser to the provider you choose, under that provider's terms. The key stays in this tab unless you tick "Remember", which keeps it in this browser's local storage until you clear it. Do not paste personal or confidential data. Exports are saved to your own computer.</p>
+      <button id="forgetKey" class="ghost" type="button">Forget stored keys</button>
+    </details>
+  </aside>
+
+  <section class="chat">
+    <div id="log" class="log" aria-live="polite">
+      <div class="intro">
+        <p>Ask for help with something you want to learn or reason through: a literature review, a design, a diagnosis, a policy memo. The assistant will ask you typed questions before it writes, and tell you whether each question is for you (<span class="tag ped">pedagogical</span>) or for it (<span class="tag inf">inferential</span>).</p>
+        <p class="muted small">Commands: <code>/skip</code> <code>/off</code> <code>/on</code> <code>/quiet</code> <code>/verbose</code> <code>/why</code> <code>/status</code> <code>/profile creation/learning/high</code></p>
+        <p class="muted small">This demo shows that the procedure runs on different models. It is not evidence that it improves learning.</p>
+      </div>
+    </div>
+    <div class="cmds">
+      <button class="ghost cmd" data-cmd="/skip" type="button">/skip</button>
+      <button class="ghost cmd" data-cmd="/why" type="button">/why</button>
+      <button class="ghost cmd" data-cmd="/status" type="button">/status</button>
+      <button class="ghost cmd" data-cmd="/off" type="button">/off</button>
+      <button class="ghost cmd" data-cmd="/on" type="button">/on</button>
+    </div>
+    <form id="composer" class="composer">
+      <textarea id="input" rows="3" placeholder="Write a message. Enter sends, Shift+Enter adds a line."></textarea>
+      <button id="send" type="submit">Send</button>
+    </form>
+    <p id="status" class="muted small status" role="status"></p>
+  </section>
+</main>
+
+<script src="prompt.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
