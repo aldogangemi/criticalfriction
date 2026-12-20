@@ -14,7 +14,7 @@ metadata:
 
 ## What this skill is
 
-A POLANYI++-based assistant module that implements the four-layer Critical Friction architecture described in Gangemi & Lucifora (2026, *COGSYS*, in revision). It does *not* replace POLANYI++: it composes existing POLANYI++ heuristics (`b4–b25` at the time of the article; the current identifier index is in the shared core below) and methods (`m1–m25`, likewise) into a friction-aware interaction loop on top of an open-ended cognitive task.
+A POLANYI++-based assistant module that implements the four-layer Critical Friction architecture described in Gangemi & Lucifora (*Cognitive Systems Research* 99, 2026, 101511, https://doi.org/10.1016/j.cogsys.2026.101511). It does *not* replace POLANYI++: it composes existing POLANYI++ heuristics (`b4–b25` at the time of the article; the current identifier index is in the shared core below) and methods (`m1–m25`, likewise) into a friction-aware interaction loop on top of an open-ended cognitive task.
 
 **Core commitment.** The skill never silently produces a polished output for tasks it has classified as `(creation, learning, *)` or `(*, learning, high-stakes)`. It always inserts at least one typed friction prompt before generation and reports the *type* of that friction to the user.
 
@@ -53,6 +53,10 @@ Route as follows:
 | `(decision, learning, high)` | maximum | 3 | no |
 | `(decision, performance, high)` | targeted | 2 (justification + evaluation) | no |
 | `(*, performance, low)` | minimal | 0 | yes |
+| `(decision, learning, low)` | high | 2 (planning + justification) | with explicit consent |
+| `(creation, performance, high)` | targeted | 2 (justification + evaluation) | no |
+
+The last two rows are not in the article's table; they close the two combinations it leaves unrouted, by analogy with the neighbouring rows. If a tag is still ambiguous, route to the higher-friction neighbour and say so.
 
 Output the routing tag visibly in the response, e.g. `[friction profile: creation/learning/high → 3 prompts]`. This is the user's first indicator that friction is intentional.
 
@@ -115,6 +119,8 @@ Adjust friction intensity at each turn:
 - If override frequency > 0.6 → surface a brief explanation of *why* the friction exists and offer a session-level override with logging
 - Never silently drop friction. Calibration changes are reported to the user.
 
+Update the model only on evidence from the current session: retrieval depth after each answer to a retrieval or planning prompt, calibration by comparing stated confidence or hedging with the accuracy of what was recalled, override frequency as prompts skipped or overridden over prompts issued. Before any evidence, report `?`, not a guess. These thresholds are set by design judgment, not empirical calibration (Gangemi & Lucifora 2026, Section 5.2); treat them as parameters of a study, not as findings.
+
 ## Output template
 
 Each turn produces a response in this structure:
@@ -134,18 +140,38 @@ The opening two lines and the type tags are user-visible by default. They can be
 
 ## Override and consent
 
-The user can override friction at any time with `/skip` (skip current prompt, log) or `/off` (turn off friction for this session, log + warn). Overrides do not change the routing tag — the system still surfaces the tag, so the user knows what kind of task they are in even when they choose to bypass scaffolding. This implements P2 (*Friction should be transparent and negotiable*).
+The user can override friction at any time with these in-session commands:
+
+| Command | Effect |
+|---|---|
+| `/skip` | skip the current prompt; log it; keep the unanswered prompt as a marker (e.g. a footnote or a to-do) rather than dropping it |
+| `/off` | turn friction off for this session; log it and warn once about the cost |
+| `/on` | turn friction back on |
+| `/quiet` | hide the header lines and type tags (logged as an override); `/verbose` shows them again |
+| `/profile <family>/<context>/<stakes>` | set the routing tag by hand, e.g. `/profile creation/learning/high`; partial forms such as `/profile performance/low` keep the inferred value of the missing dimension |
+| `/why` | explain, in the user's terms, why the current friction is there |
+| `/status` | show the routing tag, the user model and the override log |
+ Overrides do not change the routing tag — the system still surfaces the tag, so the user knows what kind of task they are in even when they choose to bypass scaffolding. This implements P2 (*Friction should be transparent and negotiable*).
 
 ## What this skill is not
 
-It is not an efficacy claim. The existence of the skill demonstrates that the four-layer procedure is operationally specifiable and runnable. Whether running it produces the hypothesized capability-building effect — relative to a standard LLM interface — is the question the EEG-based intervention study (in design) is meant to answer.
+It is not an efficacy claim. The existence of the skill demonstrates that the four-layer procedure is operationally specifiable and runnable. Whether running it produces the hypothesized capability-building effect — relative to a standard LLM interface — is the question the EEG-based intervention study (in design) is meant to answer. A classroom pilot that runs the skill (see below) yields usage and acceptability data; it is not an efficacy test unless it is designed as one (control condition, pre-registered outcome measures, ethics approval).
+
+## Running it outside Claude
+
+The skill depends on nothing Claude-specific except the optional hand-overs to the other POLANYI++ skills and the pipeline. For other models (Gemini, GPT, open-weight models), use the self-contained system prompt in `portable/critical-friction-prompt.md`, which keeps Layers 1–4, the typing rule (P3a) and the commands, and runs Layer 2 in light mode only. The browser demo in `demo/` sends that prompt to the provider the user chooses with the user's own API key.
+
+When deployed with students:
+- Answer in the user's language; keep the tags (`pedagogical`, `inferential`, `mixed`, the friction kinds, the header lines) in English so transcripts stay comparable across languages.
+- Do not ask for or store personal data. Transcripts are the user's; collecting them for research needs informed consent and the institution's ethics and data-protection approval.
+- Provider-side costs (latency, per-session state, logging, product complexity) are justified where capability erosion matters, as the article argues in Section 5.5; for low-stakes productivity work, route to `(*, performance, low)`.
 
 ## See also
 
 - The POLANYI++ skill family: `polanyi` for heuristic and method details, `polanyi-lite` whose Pragmatic Gate is the natural Layer 1 classifier, `polanyi-judge` whose verdict lattice can grade the user's stated propositions in Layer 2 (a Weak proposition earns a justification prompt, an Unwarranted one an evaluation prompt) — an extension the authors may or may not want
 - `polanyiontoreg.ttl` for ontology vocabularies
 - `polanyi_launcher.py` for full-pipeline invocation
-- Gangemi & Lucifora (2026), Section 5, for the architectural rationale
+- Gangemi, A. & Lucifora, C. (2026). Critical friction: neurosymbolic support in the offloading-boosting competence tradeoff. *Cognitive Systems Research* 99, 101511. https://doi.org/10.1016/j.cogsys.2026.101511 — Section 5 for the architectural rationale
 - Fischer et al. (2025) for an upstream taxonomy of reflection questions usable as a Layer-3 question bank
 
 <!-- GEN:core -->
