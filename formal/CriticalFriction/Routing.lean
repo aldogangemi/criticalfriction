@@ -50,8 +50,7 @@ inductive SkipPolicy where
   | always       -- "yes"
   deriving DecidableEq, Repr, Inhabited
 
-/-- Friction kinds. `retrieval` is used in SKILL.md's examples and listed in the portable
-prompt, but SKILL.md's list of Layer-3 types names only the other four (finding F1). -/
+/-- Friction kinds: the five Layer-3 types of SKILL.md (Retrieval added to the list, F1). -/
 inductive Kind where
   | planning | retrieval | justification | evaluation | integration
   deriving DecidableEq, Repr, Inhabited
@@ -154,11 +153,18 @@ abbrev PartialTag := Pattern
 
 def completions (p : PartialTag) : List Tag := allTags.filter p.matches
 
+def SkipPolicy.strictness : SkipPolicy → Nat
+  | .never => 2 | .withConsent => 1 | .always => 0
+
+/-- Friction score used to pick the higher-friction neighbour: minimum prompts first, then
+the stricter skip policy, then the number of required kinds (tie-break, F9). -/
+def Row.score (r : Row) : Nat := r.minPrompts * 9 + r.skip.strictness * 3 + r.requiredKinds.length
+
 /-- "If a tag is still ambiguous, route to the higher-friction neighbour": among the
-completions, take one with the most minimum prompts (ties: the first in `allTags`). -/
+completions, take the one with the highest score (remaining ties: the first in `allTags`). -/
 def resolveAmbiguous (p : PartialTag) : Tag :=
   (completions p).foldl
-    (fun best t => if (route best).minPrompts < (route t).minPrompts then t else best)
+    (fun best t => if (route best).score < (route t).score then t else best)
     ((completions p).headD default)
 
 def allPartialTags : List PartialTag := Id.run do
@@ -182,6 +188,7 @@ def resolveIsHighest (p : PartialTag) : Bool :=
   p.matches (resolveAmbiguous p) &&
   (completions p).all (fun t => (route t).minPrompts ≤ (route (resolveAmbiguous p)).minPrompts)
 
+set_option maxRecDepth 4000 in
 theorem resolveIsHighest_all : allPartialTags.all resolveIsHighest = true := by decide
 
 /-- The resolved tag is a completion of the ambiguous one and has at least as many

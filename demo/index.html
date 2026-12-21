@@ -88,7 +88,7 @@
         <li><strong>Calibration</strong>: whether your stated confidence matches the accuracy of what you recalled: overconfident, well-calibrated or underconfident.</li>
         <li><strong>Overrides</strong>: friction prompts you skipped or turned off, over prompts issued so far. One tagged prompt counts once, whatever its sub-questions.</li>
       </ul>
-      <p class="hint">How they set the friction: depth 2 or more with good calibration lowers it to the minimum for the task type; depth 1 or less with overconfidence keeps or raises it (the "metacognitive laziness" pattern); more than 60% overrides makes the assistant explain why the friction is there and offer to turn it off. These thresholds are design choices, not measured values.</p>
+      <p class="hint">How they set the friction: depth 2 or more with good calibration lowers it to the minimum for the task type; depth 1 or less with overconfidence keeps or raises it (the "metacognitive laziness" pattern); any other state leaves it as it is. More than 60% overrides makes the assistant explain why the friction is there and offer to turn it off. Friction never goes below the minimum for the task type, and at least one typed prompt always comes before a draft in learning tasks. These thresholds are design choices, not measured values.</p>
     </details>
 
     <details>

@@ -274,10 +274,8 @@ def stepA (P : Params) (c : Ctx) (a : AEv) : Ctx := Id.run do
     c := viol c s!"override ratio {s.model.skipped}/{s.model.issued} above threshold: must explain why and offer /off"
   if suppressionPermitted s && np > 0 then
     c := viol c "friction is off (and the row allows it) but prompts were delivered"
-  if a.prompts.any (·.kind == .retrieval) then
-    c := warn c "Retrieval kind used: SKILL.md lists only Planning, Justification, Evaluation, Integration (finding F1)"
-  if np > s.target && s.target > 0 then
-    c := warn c s!"{np} prompts in one turn, more than the target {s.target} (portable prompt: at most the required number per turn)"
+  if np > P.maxPerTurn then
+    c := viol c s!"{np} prompts in one turn, more than {P.maxPerTurn}"
   if adjust P s.model == .holdOrIncrease then
     if np < c.prevCount && !a.gen then
       c := warn c "depth ≤ 1 and overconfident, yet fewer prompts than last turn (proxy for 'never lower friction')"

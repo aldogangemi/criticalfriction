@@ -29,6 +29,9 @@ structure Params where
   /-- DESIGN PARAMETER. Rule 3: override ratio > `overNum / overDen` (0.6, strict) → explain and offer opt-out. -/
   overNum     : Nat := 3
   overDen     : Nat := 5
+  /-- DESIGN PARAMETER. At most this many prompts in one turn; the routing minimum is reached
+  over the turns of a task (F2). -/
+  maxPerTurn  : Nat := 3
   /-- Top of the retrieval-depth scale (0 none, 1 partial, 2 substantial, 3 expert-level). -/
   maxDepth    : Nat := 3
   deriving Repr, Inhabited
@@ -93,7 +96,7 @@ def rule2 (P : Params) (m : UserModel) : Prop :=
 inductive Adjust where
   | reduceToMin     -- rule 1
   | holdOrIncrease  -- rule 2
-  | keep            -- every state neither rule covers (finding F5: SKILL.md is silent)
+  | keep            -- every state neither rule covers: friction stays as it is (F5)
   deriving DecidableEq, Repr
 
 def adjust (P : Params) (m : UserModel) : Adjust :=
@@ -150,14 +153,18 @@ inductive UserMsg where
   deriving Repr
 
 /-- Friction may be suppressed only when the user turned it off and the routed row allows
-skipping Layer 3. Under `never` a `/off` is logged but friction is still delivered
-(finding F3: SKILL.md does not say which of `/off` and the table wins). -/
+skipping Layer 3 at this point (fixes F3 and F8):
+* `always` (`(*, performance, low)`): at once;
+* `withConsent`: only after the user confirmed `/off` and at least one typed prompt has been
+  delivered in the task, so the core commitment holds;
+* `never`: only once the routing minimum has been delivered; before that `/off` is logged,
+  the cost is stated, and the remaining minimum prompts are still delivered. -/
 def suppressionPermitted (s : State) : Bool :=
   !s.frictionOn &&
     match (route s.tag).skip with
     | .always      => true
-    | .withConsent => s.consent
-    | .never       => false
+    | .withConsent => s.consent && decide (1 ≤ s.delivered)
+    | .never       => decide ((route s.tag).minPrompts ≤ s.delivered)
 
 def userStep (P : Params) (s : State) : UserMsg → State
   | .answer d c =>
@@ -220,6 +227,8 @@ structure Conforms (P : Params) (s : State) (t : Turn) : Prop where
   /-- Layer 4 rule 3: above the override threshold, explain and offer a session-level opt-out
   (unless friction is already off). -/
   overrides   : overThreshold P s.model = true → t.explainsWhy = true ∧ (t.offersOff = true ∨ s.frictionOn = false)
+  /-- At most `maxPerTurn` prompts in one turn. -/
+  per_turn    : countPrompts t.prompts ≤ P.maxPerTurn
   /-- Suppression happens only when permitted, and then nothing is delivered. -/
   suppress_ok : 0 < t.suppressed → suppressionPermitted s = true
   off_honoured : suppressionPermitted s = true → t.prompts = []

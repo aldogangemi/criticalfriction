@@ -162,36 +162,41 @@ theorem no_skip_rows_deliver_min {P : Params} {s : State} {t : Turn}
   have hmin := target_ge_min h
   rcases hc.gen_guard hg with hd | hp
   · omega
-  · simp [suppressionPermitted, hn] at hp
+  · simp [suppressionPermitted, hn] at hp; exact hp.2
 
-/-- In rows "with explicit consent", generation below the minimum needs both `/off` and consent. -/
+/-- In rows "with explicit consent", generation below the minimum needs `/off`, the user's
+confirmation, and at least one delivered prompt. -/
 theorem consent_rows {P : Params} {s : State} {t : Turn}
     (h : Reachable P s) (hc : Conforms P s t)
     (hn : (route s.tag).skip = .withConsent) (hg : t.generates = true) :
-    (route s.tag).minPrompts ≤ s.delivered ∨ (s.frictionOn = false ∧ s.consent = true) := by
+    (route s.tag).minPrompts ≤ s.delivered ∨
+      (s.frictionOn = false ∧ s.consent = true ∧ 1 ≤ s.delivered) := by
   have hmin := target_ge_min h
   rcases hc.gen_guard hg with hd | hp
   · left; omega
   · right; simp [suppressionPermitted, hn] at hp; exact hp
 
-/-- Core commitment, end to end: for `(creation, learning, *)` and `(*, learning, high)`
-tasks, a conforming turn never generates before at least one prompt has been delivered,
-unless the row allows skipping with consent and the user gave it. -/
+/-- Core commitment, end to end, with no exception: for `(creation, learning, *)` and
+`(*, learning, high)` tasks, a conforming turn never generates before at least one typed
+prompt has been delivered, whatever the user overrides. -/
 theorem core_commitment_runtime {P : Params} {s : State} {t : Turn}
     (h : Reachable P s) (hc : Conforms P s t) (hg : t.generates = true)
     (htag : (s.tag.family = .creation ∧ s.tag.context = .learning) ∨
             (s.tag.context = .learning ∧ s.tag.stakes = .high)) :
-    1 ≤ s.delivered ∨ (s.frictionOn = false ∧ s.consent = true) := by
+    1 ≤ s.delivered := by
   have h1 := core_commitment s.tag htag
   have hmin := target_ge_min h
-  rcases hc.gen_guard hg with hd | hp
-  · left; omega
-  · right
-    unfold suppressionPermitted at hp
-    revert hp htag
-    obtain ⟨f, c, st⟩ := s.tag
-    intro htag hp
-    cases f <;> cases c <;> cases st <;> simp_all [route, matchingRows, table, Pattern.matches] <;>
-      simp_all
+  have hns : (route s.tag).skip ≠ .always := by
+    intro ha; have := (skip_always_iff s.tag).mp ha
+    rcases htag with ⟨_, hc'⟩ | ⟨hc', _⟩ <;> rw [this.1] at hc' <;> cases hc'
+  cases hsk : (route s.tag).skip with
+  | always => exact absurd hsk hns
+  | never => have := no_skip_rows_deliver_min h hc hsk hg; omega
+  | withConsent =>
+    rcases consent_rows h hc hsk hg with hd | ⟨_, _, hd⟩ <;> omega
+
+/-- No turn asks more than `maxPerTurn` prompts. -/
+theorem per_turn_cap {P : Params} {s : State} {t : Turn} (hc : Conforms P s t) :
+    countPrompts t.prompts ≤ P.maxPerTurn := hc.per_turn
 
 end CriticalFriction

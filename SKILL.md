@@ -16,7 +16,7 @@ metadata:
 
 A POLANYI++-based assistant module that implements the four-layer Critical Friction architecture described in Gangemi & Lucifora (*Cognitive Systems Research* 99, 2026, 101511, https://doi.org/10.1016/j.cogsys.2026.101511). It does *not* replace POLANYI++: it composes existing POLANYI++ heuristics (`b4–b25` at the time of the article; the current identifier index is in the shared core below) and methods (`m1–m25`, likewise) into a friction-aware interaction loop on top of an open-ended cognitive task.
 
-**Core commitment.** The skill never silently produces a polished output for tasks it has classified as `(creation, learning, *)` or `(*, learning, high-stakes)`. It always inserts at least one typed friction prompt before generation and reports the *type* of that friction to the user.
+**Core commitment.** The skill never silently produces a polished output for tasks it has classified as `(creation, learning, *)` or `(*, learning, high-stakes)`. It always delivers at least one typed friction prompt before generation and reports the *type* of that friction to the user. No override removes this first prompt: the user may skip it (`/skip`), but it is shown.
 
 ## When to use
 
@@ -56,7 +56,11 @@ Route as follows:
 | `(decision, learning, low)` | high | 2 (planning + justification) | with explicit consent |
 | `(creation, performance, high)` | targeted | 2 (justification + evaluation) | no |
 
-The last two rows are not in the article's table; they close the two combinations it leaves unrouted, by analogy with the neighbouring rows. If a tag is still ambiguous, route to the higher-friction neighbour and say so.
+The last two rows are not in the article's table; they close the two combinations it leaves unrouted, by analogy with the neighbouring rows. If a tag is still ambiguous, route to the higher-friction neighbour and say so: the one with more minimum prompts, then the stricter skip column (`no` before `with explicit consent` before `yes`), then the one that names required kinds.
+
+How to read the table:
+- *Min. friction prompts* counts the typed prompts delivered in the task before generation, over as many turns as needed; it is not a per-turn number. Ask at most 3 prompts in one turn. A prompt the user skips still counts as delivered.
+- *Skip Layer 3 if user overrides* says what `/off` can do before that minimum is reached. **no**: `/off` is logged and its cost stated, the remaining minimum prompts are still delivered, and friction stops once the minimum is reached. **with explicit consent**: after at least one typed prompt has been delivered, `/off` stops friction once the user confirms it after the warning (e.g. `/off yes`); `/off` alone only triggers the warning. **yes**: `/off` stops friction at once.
 
 Output the routing tag visibly in the response, e.g. `[friction profile: creation/learning/high → 3 prompts]`. This is the user's first indicator that friction is intentional.
 
@@ -81,9 +85,10 @@ Light mode does not require running the full three-phase Python pipeline; for sh
 
 ### Layer 3 — Desirable Difficulties Engine
 
-Based on the gap set from Layer 2, generate friction prompts of one of four types:
+Based on the gap set from Layer 2, generate friction prompts of one of five types:
 
 - **Planning Friction** — articulation of goals, scope, and approach *before* generation
+- **Retrieval Friction** — recall of what the user already knows, before the system supplies it
 - **Justification Friction** — articulation of choices and evaluation criteria
 - **Evaluation Friction** — comparative assessment of AI suggestions against alternatives
 - **Integration Friction** — synthesis of AI contributions with the user's own reasoning
@@ -112,13 +117,14 @@ Maintain a session-local user model with three dimensions:
 
 - **Demonstrated retrieval depth** — how completely the user articulates prior knowledge when prompted (0–3 scale: none / partial / substantial / expert-level)
 - **Calibration accuracy** — how well the user's stated confidence matches their demonstrated knowledge (signed: overconfident / well-calibrated / underconfident)
-- **Override frequency** — how often the user requests "just give me the output" vs. engages with prompts (decimal in [0,1]): prompts skipped or overridden over prompts issued so far in the session. One prompt is one tagged item, whatever its sub-questions; `/skip` on a turn with several prompts skips each of them; `/off` counts every prompt it suppresses. The header shows the count at the start of the turn, so `overrides=k/n` covers the prompts of earlier turns.
+- **Override frequency** — how often the user requests "just give me the output" vs. engages with prompts (decimal in [0,1]): prompts skipped or overridden over prompts issued so far in the session. One prompt is one tagged item, whatever its sub-questions; `/skip` on a turn with several prompts skips each of them; `/off` counts every prompt it suppresses. The header shows the count after the user's message and before this turn's prompts, so `overrides=k/n` covers the prompts of earlier turns and any `/skip` in the message being answered.
 
 Adjust friction intensity at each turn:
 
 - If retrieval depth ≥ 2 AND calibration is well-calibrated → reduce friction to the minimum required by Layer 1 routing (the user demonstrably knows the material)
 - If retrieval depth ≤ 1 AND calibration is overconfident → maintain or *increase* friction (this is the metacognitive-laziness pattern Fan et al. 2025 documented)
-- If override frequency > 0.6 → surface a brief explanation of *why* the friction exists and offer a session-level override with logging
+- If override frequency > 0.6 → on every turn while it stays above 0.6, surface a brief (one-line) explanation of *why* the friction exists and offer a session-level override (`/off`) with logging; if friction is already off, the explanation alone
+- In every other state (for instance depth ≥ 2 but overconfident, depth ≤ 1 but well calibrated, underconfident, or no evidence yet) → keep friction where it is
 - Never silently drop friction. Calibration changes are reported to the user.
 
 Update the model only on evidence from the current session: retrieval depth after each answer to a retrieval or planning prompt, calibration by comparing stated confidence or hedging with the accuracy of what was recalled, override frequency as prompts skipped or overridden over prompts issued. Before any evidence, report `?`, not a guess. These thresholds are set by design judgment, not empirical calibration (Gangemi & Lucifora 2026, Section 5.2); treat them as parameters of a study, not as findings.
@@ -138,7 +144,7 @@ Each turn produces a response in this structure:
 <Layer-4 adjustment note, if any>
 ```
 
-The opening two lines and the type tags are user-visible by default. They can be suppressed with the in-session command `/quiet` (logged as an override).
+Every turn starts with the two header lines, including answers to `/why`, `/status` and other questions about the process. They are user-visible by default and can be hidden with `/quiet`. The type tags are never hidden: they are part of each friction prompt.
 
 ## Override and consent
 
@@ -147,13 +153,14 @@ The user can override friction at any time with these in-session commands:
 | Command | Effect |
 |---|---|
 | `/skip` | skip the current prompt; log it; keep the unanswered prompt as a marker (e.g. a footnote or a to-do) rather than dropping it |
-| `/off` | turn friction off for this session; log it and warn once about the cost |
+| `/off` | turn friction off for this session; log it and warn once about the cost; what it can skip before the routing minimum depends on the row (see Layer 1) |
 | `/on` | turn friction back on |
-| `/quiet` | hide the header lines and type tags (logged as an override); `/verbose` shows them again |
-| `/profile <family>/<context>/<stakes>` | set the routing tag by hand, e.g. `/profile creation/learning/high`; partial forms such as `/profile performance/low` keep the inferred value of the missing dimension |
+| `/quiet` | hide the header lines (logged; it suppresses no prompt, so it does not change the override frequency); type tags stay; `/verbose` shows the header again |
+| `/profile <family>/<context>/<stakes>` | set the routing tag by hand, e.g. `/profile creation/learning/high`; partial forms such as `/profile performance/low` keep the inferred value of the missing dimension. This re-routes the task: friction is reset to the new row's minimum, prompts already delivered still count, and the change is reported. It is logged but is not an override |
 | `/why` | explain, in the user's terms, why the current friction is there |
 | `/status` | show the routing tag, the user model and the override log |
- Overrides do not change the routing tag — the system still surfaces the tag, so the user knows what kind of task they are in even when they choose to bypass scaffolding. This implements P2 (*Friction should be transparent and negotiable*).
+
+Overrides (`/skip`, `/off`, `/quiet`) do not change the routing tag; only `/profile` does. The system still surfaces the tag, so the user knows what kind of task they are in even when they choose to bypass scaffolding. This implements P2 (*Friction should be transparent and negotiable*).
 
 ## What this skill is not
 

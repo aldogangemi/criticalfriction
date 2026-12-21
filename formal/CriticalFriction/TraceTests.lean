@@ -60,14 +60,47 @@ A header=1 tag=creation/learning/high depth=? calib=? k=0 n=0 gen=1 line=4
 "
 #guard hasViolation offNever "requires 3"
 
-/-- …but can in `(*, performance, low)`; with consent in a "with explicit consent" row. -/
+/-- With consent, a "with explicit consent" row may skip the rest of Layer 3, but only after
+one typed prompt (core commitment, F8). -/
 def offConsent := "
+U task line=1
+A header=1 tag=creation/learning/low target=2 depth=? calib=? k=0 n=0 line=2
+P pedagogical planning line=3
+U offconsent line=4
+A header=1 tag=creation/learning/low depth=? calib=? k=0 n=1 gen=1 line=5
+"
+#guard violations offConsent == []
+
+def offConsentNoPrompt := "
 U task line=1
 A header=1 tag=creation/learning/low target=2 depth=? calib=? k=0 n=0 line=2
 U offconsent line=3
 A header=1 tag=creation/learning/low depth=? calib=? k=0 n=0 gen=1 line=4
 "
-#guard violations offConsent == []
+#guard hasViolation offConsentNoPrompt "requires 2"
+
+/-- In a "no" row, `/off` takes effect once the minimum has been delivered (F3). -/
+def offAfterMin := "
+U task line=1
+A header=1 tag=creation/learning/high target=3 depth=? calib=? k=0 n=0 line=2
+P pedagogical planning line=3
+P pedagogical planning line=4
+P pedagogical planning line=5
+U off line=6
+A header=1 tag=creation/learning/high depth=? calib=? k=0 n=3 gen=1 line=7
+"
+#guard violations offAfterMin == []
+
+/-- At most three prompts in one turn (F2). -/
+def tooMany := "
+U task line=1
+A header=1 tag=creation/learning/high target=3 depth=? calib=? k=0 n=0 line=2
+P pedagogical planning line=3
+P pedagogical planning line=4
+P pedagogical planning line=5
+P pedagogical planning line=6
+"
+#guard hasViolation tooMany "more than 3"
 
 def offNoConsent := "
 U task line=1
