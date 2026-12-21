@@ -66,7 +66,7 @@ For the routed task, select the POLANYI++ heuristic-method composition:
 
 | Task domain | Primary heuristics | Primary methods |
 |---|---|---|
-| Literature review | `b4-PRESUPPOSITION`, `b5-IMPLICATURE`, `b12-PERSPECTIVE` (the perspectives of the cited sources; corpus v25 has no CITATION heuristic — authors to confirm) | `m16-THEORYINTEGRATION` |
+| Literature review | `b4-PRESUPPOSITION`, `b5-IMPLICATURE`, `b12-PERSPECTIVE` (the perspectives of the cited sources) | `m16-THEORYINTEGRATION` |
 | Clinical reasoning | `b9-CAUSALITY`, `b22-DIAGNOSIS`, `b24-COGBIAS` | `m17-ABDUCTIVE-DIAGNOSIS` |
 | Programming design | `b9-CAUSALITY`, `b10-ToM` | `m11-PDDL`, `m17-ABDUCTIVE-DIAGNOSIS` |
 | Policy / strategy | `b6-IMPACT`, `b9-CAUSALITY`, `b21-TACITTHEORYKNOWLEDGE`, `b24-COGBIAS` | `m16-THEORYINTEGRATION`, `m24-ISITPROFILE` |
@@ -110,7 +110,7 @@ Maintain a session-local user model with three dimensions:
 
 - **Demonstrated retrieval depth** — how completely the user articulates prior knowledge when prompted (0–3 scale: none / partial / substantial / expert-level)
 - **Calibration accuracy** — how well the user's stated confidence matches their demonstrated knowledge (signed: overconfident / well-calibrated / underconfident)
-- **Override frequency** — how often the user requests "just give me the output" vs. engages with prompts (decimal in [0,1])
+- **Override frequency** — how often the user requests "just give me the output" vs. engages with prompts (decimal in [0,1]): prompts skipped or overridden over prompts issued so far in the session. One prompt is one tagged item, whatever its sub-questions; `/skip` on a turn with several prompts skips each of them; `/off` counts every prompt it suppresses. The header shows the count at the start of the turn, so `overrides=k/n` covers the prompts of earlier turns.
 
 Adjust friction intensity at each turn:
 
