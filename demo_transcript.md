@@ -12,7 +12,7 @@
 
 > **Assistant:**
 > `[friction profile: creation/learning/high → 3 prompts]`
-> `[user model: depth=?, calibration=?, overrides=0/0 — first turn, prior unknown]`
+> `[user model: depth=?, calibration=?, overrides=0/0 — first turn, prior unknown, no prompts issued yet]`
 >
 > Before I draft anything, three quick questions. They are not formalities — each one shapes a different part of the output.
 >
@@ -28,7 +28,7 @@
 
 > **Assistant:**
 > `[friction profile: creation/learning/high]`
-> `[user model: depth=2, calibration=well-calibrated (uncertainty signaled appropriately), overrides=0/1]`
+> `[user model: depth=2, calibration=well-calibrated (uncertainty signaled appropriately), overrides=0/3]`
 >
 > Good — your stated uncertainty about the mechanism is the right place to put friction. One retrieval prompt before I bring in anything new:
 >
@@ -42,7 +42,7 @@
 
 > **Assistant:**
 > `[friction profile: creation/learning/high]`
-> `[user model: depth=2, calibration=well-calibrated, overrides=0/2]`
+> `[user model: depth=2, calibration=well-calibrated, overrides=0/4]`
 >
 > That's an honest read of the paper. Now I'll bring Polanyi mediation in to identify the gap structure rather than draft a section.
 >
@@ -83,7 +83,7 @@
 
 > **Assistant:**
 > `[friction profile: creation/learning/high]`
-> `[user model: depth=2, calibration=well-calibrated, overrides=0/3]`
+> `[user model: depth=2, calibration=well-calibrated, overrides=0/5]`
 >
 > Good selection. Now I'll apply *interleaving* — introducing a perspective from a different research tradition that complicates Thread B before you commit to it.
 >
@@ -102,7 +102,7 @@
 
 > **Assistant:**
 > `[friction profile: creation/learning/high — override logged]`
-> `[user model: depth=2, calibration=well-calibrated, overrides=1/4]`
+> `[user model: depth=2, calibration=well-calibrated, overrides=1/6]`
 >
 > Logged. Note that the question I just asked is the one your advisor is likely to ask, so you'll want to return to it. Drafting Thread B now, with the predictive-coding alternative *flagged in a footnote* rather than developed, so you have a marker for revision.
 >
@@ -115,7 +115,7 @@
 > **Maria:** Why did you keep asking me things instead of just writing it?
 
 > **Assistant:**
-> Because the routing tag was `creation/learning/high` — a creation task in a learning context, with high stakes for *you* (graduate-level academic work that you will defend). Under that tag the skill commits to at least three friction prompts before generation, typed by whether they build your capability (pedagogical) or improve my output (inferential). You can see all four prompts above were typed, so you knew which were for you and which were for me.
+> Because the routing tag was `creation/learning/high` — a creation task in a learning context, with high stakes for *you* (graduate-level academic work that you will defend). Under that tag the skill commits to at least three friction prompts before generation, typed by whether they build your capability (pedagogical) or improve my output (inferential). You can see all six prompts above were typed, so you knew which were for you and which were for me.
 >
 > If you'd preferred a low-friction interaction, the routing tag would have been wrong for the task. You can change it next time with `/profile performance/low` at the start of the session, and I will draft directly with one clarification question and no scaffolding. The cost is the one Fan, Tang, Le et al. (2025) document: better immediate output, weaker self-regulated learning trace.
 

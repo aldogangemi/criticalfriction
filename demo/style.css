@@ -72,3 +72,5 @@ pre.prompt { white-space: pre-wrap; font-size: 0.72rem; max-height: 300px; overf
   .panel { width: auto; max-height: 45vh; border-right: 0; border-bottom: 1px solid var(--line); }
   .log, .composer, .cmds, .status { padding-left: 0.8rem; padding-right: 0.8rem; }
 }
+.panel ul.hint { padding-left: 1.1rem; margin: 0.3rem 0; }
+.panel ul.hint li { margin-bottom: 0.3rem; }

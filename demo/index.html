@@ -81,6 +81,17 @@
     </div>
 
     <details>
+      <summary>How the user model works</summary>
+      <p class="hint">Three values, updated during the session only from what you do:</p>
+      <ul class="hint">
+        <li><strong>Depth (0–3)</strong>: how much you recall on your own when asked a retrieval or planning question: none, partial, substantial, expert. <code>?</code> until there is evidence.</li>
+        <li><strong>Calibration</strong>: whether your stated confidence matches the accuracy of what you recalled: overconfident, well-calibrated or underconfident.</li>
+        <li><strong>Overrides</strong>: friction prompts you skipped or turned off, over prompts issued so far. One tagged prompt counts once, whatever its sub-questions.</li>
+      </ul>
+      <p class="hint">How they set the friction: depth 2 or more with good calibration lowers it to the minimum for the task type; depth 1 or less with overconfidence keeps or raises it (the "metacognitive laziness" pattern); more than 60% overrides makes the assistant explain why the friction is there and offer to turn it off. These thresholds are design choices, not measured values.</p>
+    </details>
+
+    <details>
       <summary>System prompt</summary>
       <p class="hint">The same text works as instructions for a custom GPT, a Gemini Gem or a Claude Project, if you prefer your subscription to an API key.</p>
       <button id="copyPrompt" class="ghost" type="button">Copy system prompt</button>
