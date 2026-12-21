@@ -18,6 +18,7 @@ Keywords: Cognitive offloading; Cognitive friction; Neurosymbolic AI; Tacit know
 | `portable/critical-friction-prompt.md` | A self-contained system prompt (about 7,700 characters, within the 8,000-character limit of custom GPT instructions) that runs the same protocol on any model |
 | `demo/` | A browser chat that sends that prompt to Claude, GPT, Gemini, OpenRouter or any OpenAI-compatible endpoint, with the user's own key |
 | `demo_transcript.md` | The annotated walkthrough of the Section 5.3 scenario |
+| `formal/` | A Lean 4 specification of the controller (routing, user model, override rules) with proved invariants and a transcript checker; see `formal/README.md`. The heuristics stay informal and the prompt is not generated from the spec |
 
 ## Try the demo
 

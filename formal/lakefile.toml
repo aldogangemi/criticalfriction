@@ -1,0 +1,10 @@
+name = "criticalfriction"
+version = "0.1.0"
+defaultTargets = ["CriticalFriction", "cfcheck"]
+
+[[lean_lib]]
+name = "CriticalFriction"
+
+[[lean_exe]]
+name = "cfcheck"
+root = "Main"
