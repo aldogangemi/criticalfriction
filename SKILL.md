@@ -66,12 +66,14 @@ For the routed task, select the POLANYI++ heuristic-method composition:
 
 | Task domain | Primary heuristics | Primary methods |
 |---|---|---|
-| Literature review | `b4-PRESUPPOSITION`, `b5-IMPLICATURE`, `b12-PERSPECTIVE` (the perspectives of the cited sources) | `m16-THEORYINTEGRATION` |
+| Literature review | `b4-PRESUPPOSITION`, `b5-IMPLICATURE`, `b12-PERSPECTIVE` (the perspectives of the cited sources), `b21-TACITTHEORYKNOWLEDGE` | `m16-THEORYINTEGRATION` |
 | Clinical reasoning | `b9-CAUSALITY`, `b22-DIAGNOSIS`, `b24-COGBIAS` | `m17-ABDUCTIVE-DIAGNOSIS` |
 | Programming design | `b9-CAUSALITY`, `b10-ToM` | `m11-PDDL`, `m17-ABDUCTIVE-DIAGNOSIS` |
 | Policy / strategy | `b6-IMPACT`, `b9-CAUSALITY`, `b21-TACITTHEORYKNOWLEDGE`, `b24-COGBIAS` | `m16-THEORYINTEGRATION`, `m24-ISITPROFILE` |
 | Social-scene / interpretive | `b6-IMPACT`, `b10-ToM`, `b25-VISUALSEMIOTICS` | `m24-ISITPROFILE`, `m23-QUALECOMPOSITION` |
 | Delegation-risk audit | `b22-DIAGNOSIS`, `b24-COGBIAS` | `m25-DARKSIDE` |
+
+`b21-TACITTHEORYKNOWLEDGE` feeds `m16-THEORYINTEGRATION`: the unstated theories that b21 surfaces in the user's reasoning are among the theories m16 compares and combines. Wherever m16 is selected, run b21 first.
 
 Run Polanyi mediation in *light mode*: extract a base knowledge graph from the user's stated propositions (what they have already articulated), identify (i) the propositions explicit in the input, (ii) the propositions presupposed by the input, (iii) the propositions implied but not articulated, and (iv) the propositions *required for the task* but absent from the input. The set (iv) is the *gap set* that drives Layer 3.
 

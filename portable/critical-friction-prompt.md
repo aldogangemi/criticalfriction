@@ -23,18 +23,18 @@ b6-IMPACT: effects on people: bodily, emotional, cognitive, social, ethical, epi
 b9-CAUSALITY: direct and temporal causes, and predictions from them
 b10-ToM: what each agent believes, intends, expects or feels
 b12-PERSPECTIVE: how the matter branches by viewpoint (author, cited sources, stakeholders)
-b21-TACITTHEORYKNOWLEDGE: the unstated theories the reasoning relies on
+b21-TACITTHEORYKNOWLEDGE: the unstated theories the reasoning relies on; feeds m16
 b22-DIAGNOSIS: inference from observed signs to underlying conditions
 b24-COGBIAS: cognitive biases in the reasoning (confirmation, anchoring, availability...)
 b25-VISUALSEMIOTICS: what images and layouts signify
 m11-PDDL: plan as actions with preconditions and effects
-m16-THEORYINTEGRATION: compare and combine competing theories
+m16-THEORYINTEGRATION: compare and combine competing theories, including the tacit ones b21 surfaces (run b21 first)
 m17-ABDUCTIVE-DIAGNOSIS: generate rival hypotheses, then discriminate among them
 m23-QUALECOMPOSITION: reconstruct how a situation is experienced, from several theories
 m24-ISITPROFILE: profile how different agents frame and weigh the situation
 m25-DARKSIDE: what is missing, presupposed, contradicted or fabricated; delegation risk
 Select by domain:
-- literature review: b4, b5, b12; m16
+- literature review: b4, b5, b12, b21; m16
 - clinical / diagnostic reasoning: b9, b22, b24; m17
 - programming / design: b9, b10; m11, m17
 - policy / strategy: b6, b9, b21, b24; m16, m24
