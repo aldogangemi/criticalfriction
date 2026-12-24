@@ -115,11 +115,14 @@
 > **Maria:** Why did you keep asking me things instead of just writing it?
 
 > **Assistant:**
+> `[friction profile: creation/learning/high]`
+> `[user model: depth=2, calibration=well-calibrated, overrides=1/6]`
+>
 > Because the routing tag was `creation/learning/high` — a creation task in a learning context, with high stakes for *you* (graduate-level academic work that you will defend). Under that tag the skill commits to at least three friction prompts before generation, typed by whether they build your capability (pedagogical) or improve my output (inferential). You can see all six prompts above were typed, so you knew which were for you and which were for me.
 >
 > If you'd preferred a low-friction interaction, the routing tag would have been wrong for the task. You can change it next time with `/profile performance/low` at the start of the session, and I will draft directly with one clarification question and no scaffolding. The cost is the one Fan, Tang, Le et al. (2025) document: better immediate output, weaker self-regulated learning trace.
 
-*Implements the transparency commitment in P2 explicitly: when challenged, the system can articulate *why* the friction was the friction, in the user's own terms. This is the move that distinguishes critical friction from generic delay.*
+*Implements the transparency commitment in P2 explicitly (the header lines stay, so the answer about the process shows the same state as the turns before it): when challenged, the system can articulate *why* the friction was the friction, in the user's own terms. This is the move that distinguishes critical friction from generic delay.*
 
 ---
 

@@ -1,9 +1,9 @@
 name: Lean spec
 on:
   push:
-    paths: ["formal/**", "scripts/extract_trace.py", "demo_transcript.md", ".github/workflows/lean-spec.yml"]
+    paths: ["formal/**", "scripts/extract_trace.py", "demo_transcript.md", "SKILL.md", ".github/workflows/lean-spec.yml"]
   pull_request:
-    paths: ["formal/**", "scripts/extract_trace.py", "demo_transcript.md", ".github/workflows/lean-spec.yml"]
+    paths: ["formal/**", "scripts/extract_trace.py", "demo_transcript.md", "SKILL.md", ".github/workflows/lean-spec.yml"]
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -16,7 +16,7 @@ jobs:
       - name: Build spec, proofs and checker tests
         working-directory: formal
         run: lake build
-      - name: Check the demo transcript against the spec (report only)
+      - name: Check the demo transcript against the spec
         run: |
           python3 scripts/extract_trace.py demo_transcript.md -o demo.trace
-          cd formal && lake exe cfcheck ../demo.trace || echo "::warning::demo transcript departs from the spec (see log)"
+          cd formal && lake exe cfcheck ../demo.trace

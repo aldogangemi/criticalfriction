@@ -15,7 +15,7 @@ Keywords: Cognitive offloading; Cognitive friction; Neurosymbolic AI; Tacit know
 |---|---|
 | `SKILL.md` | The current Claude skill (four layers, typed friction, in-session commands), aligned with the POLANYI++ skill family |
 | `critical-friction_skill.md` | The version of the skill that accompanied the article, kept for reference |
-| `portable/critical-friction-prompt.md` | A self-contained system prompt (about 7,700 characters, within the 8,000-character limit of custom GPT instructions) that runs the same protocol on any model |
+| `portable/critical-friction-prompt.md` | A self-contained system prompt (about 7,950 characters, within the 8,000-character limit of custom GPT instructions) that runs the same protocol on any model |
 | `demo/` | A browser chat that sends that prompt to Claude, GPT, Gemini, OpenRouter or any OpenAI-compatible endpoint, with the user's own key |
 | `demo_transcript.md` | The annotated walkthrough of the Section 5.3 scenario |
 | `formal/` | A Lean 4 specification of the controller (routing, user model, override rules) with proved invariants and a transcript checker; see `formal/README.md`. The heuristics stay informal and the prompt is not generated from the spec |
